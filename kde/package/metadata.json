@@ -7,7 +7,7 @@
         "Id": "io.github.hark3n.livesky",
         "License": "MIT",
         "Name": "Live Sky",
-        "Version": "1.0",
+        "Version": "0.1",
         "Website": "https://github.com/Hark3n/live-sky-wallpaper-KDE"
     },
     "X-Plasma-API-Minimum-Version": "6.0"
