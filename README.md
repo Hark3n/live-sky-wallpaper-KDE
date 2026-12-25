@@ -131,6 +131,10 @@ The translations were written by Claude and have not all been checked by native 
 - For a place you type, the clock shows that city's time. The time zone comes with the cloud data, so with clouds turned off or no internet it shows your computer's time. If Live Sky uses your device's location, it always shows your computer's time.
 - For cloud cover, the location is rounded to about 10 km and sent to [Open-Meteo](https://open-meteo.com/) every half hour. Turn this off in the wallpaper settings.
 
+## Thank you
+
+A big thank you to [Arthur Dollinger](https://github.com/Arthur-Dollinger), who designed and created the original [Live Sky wallpaper](https://github.com/Arthur-Dollinger/live-sky-wallpaper). This fork only brings his work to KDE Plasma. If you like it, please give the original project a star.
+
 ## Data and credits
 
 - Positions and close approaches: [NASA/JPL Horizons](https://ssd.jpl.nasa.gov/horizons/) and [CNEOS](https://cneos.jpl.nasa.gov/)
