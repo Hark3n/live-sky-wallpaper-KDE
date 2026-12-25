@@ -2,6 +2,7 @@
 # Installs Live Sky for the current user. Run again to change the location or update.
 set -e
 cd "$(dirname "$0")"
+[[ "$XDG_CURRENT_DESKTOP" == *KDE* ]] && exec ./kde/install.sh
 APP="$HOME/.local/share/live-sky"
 EXT="$HOME/.local/share/gnome-shell/extensions/live-sky@local"
 

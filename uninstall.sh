@@ -1,4 +1,5 @@
 #!/bin/bash
+[[ "$XDG_CURRENT_DESKTOP" == *KDE* ]] && exec "$(dirname "$0")/kde/uninstall.sh"
 gnome-extensions disable live-sky@local
 pkill -f "live-sky/wallpaper.py"
 rm -rf "${HOME:?}/.local/share/live-sky" "${HOME:?}/.local/share/gnome-shell/extensions/live-sky@local"

@@ -1,6 +1,6 @@
-# Live Sky
+# Live Sky for KDE Plasma
 
-An animated wallpaper that shows the real sky over your location, day and night, for Ubuntu (GNOME), Windows 11 and macOS.
+An animated wallpaper that shows the real sky over your location, day and night. This is a fork of [Arthur Dollinger's Live Sky](https://github.com/Arthur-Dollinger/live-sky-wallpaper) that adds a native KDE Plasma 6 wallpaper. The original Ubuntu (GNOME), Windows 11 and macOS versions are still included.
 
 ![The ISS crossing the sky over Paris](images/iss-over-paris.gif)
 
@@ -33,6 +33,81 @@ The circle is the sky above you, with north at the top and east on the left, as 
 ![The sky over Paris before dawn](images/paris.jpg)
 
 The pictures show the calculated sky for 25 December 2026. The cloud section is hidden in Paris and Sydney.
+
+## Set up on KDE Plasma
+
+You need Plasma 6 with Qt 6.8 or later, and a system that uses systemd. To see your versions, open **System Settings > About this System**.
+
+1. Install what it needs, with the command for your distribution:
+
+   **Arch, Manjaro, EndeavourOS, CachyOS**
+
+   ```bash
+   sudo pacman -S --needed git python qt6-webengine
+   ```
+
+   On Arch and its relatives, update the whole system first (`sudo pacman -Syu`), so that all Qt packages have matching versions.
+
+   **Fedora KDE**
+
+   ```bash
+   sudo dnf install git python3 qt6-qtwebengine
+   ```
+
+   **Fedora Kinoite** (restart the computer afterwards)
+
+   ```bash
+   sudo rpm-ostree install qt6-qtwebengine
+   ```
+
+   **Kubuntu 25.10 or later, Debian 13 or later**
+
+   ```bash
+   sudo apt install git python3 kpackagetool6 qml6-module-qtwebengine
+   ```
+
+   Kubuntu 24.04 has Plasma 5, which is not supported.
+
+   **openSUSE Tumbleweed**
+
+   ```bash
+   sudo zypper install git python3 kf6-kpackage qt6-webengine-imports
+   ```
+
+   **Gentoo** (with systemd)
+
+   ```bash
+   echo "dev-qt/qtwebengine qml" | sudo tee -a /etc/portage/package.use/live-sky
+   sudo emerge --ask --noreplace dev-vcs/git
+   sudo emerge --ask --changed-use dev-qt/qtwebengine:6
+   ```
+
+   **Another distribution:** install Git, Python 3, `kpackagetool6` (part of KDE's KPackage) and the QML module of Qt 6 WebEngine. The installer tells you if KPackage or Qt WebEngine is missing. NixOS is not supported, because it keeps these files in other places.
+
+2. Download and install Live Sky:
+
+   ```bash
+   git clone https://github.com/Hark3n/live-sky-wallpaper-KDE.git
+   cd live-sky-wallpaper-KDE
+   ./kde/install.sh
+   ```
+
+3. Right-click the desktop, choose **Desktop and Wallpaper**, and set **Wallpaper type** to **Live Sky**.
+4. Search for your city, or type a place, latitude and longitude, and click **Apply**.
+
+The stars appear at once. The planets, satellites and spacecraft follow when the first download has finished, in a few minutes.
+
+With several screens, each has its own wallpaper settings, so choose Live Sky on each one. The text boxes move out of the way of your panels.
+
+**To update:** run `git pull` and then `./kde/install.sh` in the same folder. Then log out and back in, or run `systemctl --user restart plasma-plasmashell.service`.
+
+**To change your location:** use the same **Desktop and Wallpaper** window. Changes show immediately.
+
+**To remove:** choose another wallpaper type, and then run `./kde/uninstall.sh`.
+
+A small background job (`live-sky-data.timer`) keeps the sky data up to date. If the planets never appear, `journalctl --user -u live-sky-data` shows why. If the wallpaper stays blank, look in `journalctl --user -u plasma-plasmashell -b`.
+
+Tested on Manjaro with Plasma 6.8, and on an Ubuntu 26.04 test system with Plasma 6.6. The commands for the other distributions use their package names but have not been tried yet. Finding a real location has not been tested yet either. Please open an issue if something is off.
 
 ## Set up on Windows 11
 
@@ -107,9 +182,9 @@ To click objects and open their pages, turn on **Browsing Mode** in Plash.
 
 The page has been tested at MacBook screen sizes, but not yet inside Plash on a Mac. Please open an issue if something is off.
 
-## Set up on Linux
+## Set up on Ubuntu (GNOME)
 
-Tested on Ubuntu 26.04 with GNOME 50 on Wayland. Other GNOME versions and desktops are not supported yet.
+Tested on Ubuntu 26.04 with GNOME 50 on Wayland. Other GNOME versions are not supported yet.
 
 1. Install what it needs:
 
@@ -145,7 +220,7 @@ In Google Maps, right-click your place: the first number is the latitude and the
 
 ## Languages
 
-English, Portuguese, Spanish, French, German and Italian. Live Sky follows your system language. To choose another, use **Customise** in Lively, answer the installer's question on Linux or a Mac, or add `&lang=pt` to the address in your browser or in Plash.
+English, Portuguese, Spanish, French, German and Italian. Live Sky follows your system language. To choose another, use the wallpaper settings in Plasma, **Customise** in Lively, answer the installer's question on Ubuntu or a Mac, or add `&lang=pt` to the address in your browser or in Plash.
 
 The translations were written by Claude and have not all been checked by native speakers. Corrections are welcome in [lib/languages.js](lib/languages.js).
 
@@ -161,11 +236,11 @@ The translations were written by Claude and have not all been checked by native 
 - Your position in the sky is calculated on your computer. Nothing about your location goes to NASA, CelesTrak or this project.
 - The city name in the panel is the nearest city in a list that comes with the wallpaper, so it is looked up on your computer. Without GPS or known Wi-Fi networks, your device may only know your position to within 25 km or so, and a neighbouring city can appear. Type your location if that happens.
 - For a place you type, the clock shows that city's time. The time zone comes with the cloud data, so with clouds turned off or no internet it shows your computer's time. If Live Sky uses your device's location, it always shows your computer's time.
-- For cloud cover, the location is rounded to about 10 km and sent to [Open-Meteo](https://open-meteo.com/) every half hour. Turn this off under **Customise** in Lively, or by adding `weather: false` to `config.js` in `~/.local/share/live-sky/` on Ubuntu or `~/Library/Application Support/live-sky/` on a Mac.
+- For cloud cover, the location is rounded to about 10 km and sent to [Open-Meteo](https://open-meteo.com/) every half hour. Turn this off in the wallpaper settings in Plasma, under **Customise** in Lively, or by adding `weather: false` to `config.js` in `~/.local/share/live-sky/` on Ubuntu or `~/Library/Application Support/live-sky/` on a Mac.
 
 ## Updates
 
-- The Windows version, the Mac app and the demo download sky data that this repository refreshes every six hours. The Ubuntu version downloads it from the sources below.
+- The Windows version, the Mac app and the demo download sky data that this repository refreshes every six hours. The Plasma and Ubuntu versions download it from the sources below.
 
 ## Data and credits
 
@@ -182,4 +257,4 @@ This project is not affiliated with or endorsed by NASA. Licensed under [MIT](LI
 
 ## How it was made
 
-Designed and directed by Arthur Dollinger, with the code written by Claude Opus 5.6 at medium effort in Claude Code.
+Designed and directed by Arthur Dollinger, with the code written by Claude Opus 5.6 at medium effort in Claude Code. The KDE Plasma version was also written by Claude Opus 5.6.

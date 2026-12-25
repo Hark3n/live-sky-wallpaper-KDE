@@ -1,0 +1,14 @@
+{
+    "KPackageStructure": "Plasma/Wallpaper",
+    "KPlugin": {
+        "Authors": [{ "Name": "Arthur Dollinger" }, { "Name": "Hark3n" }],
+        "Description": "The real sky over your location, live: stars, planets, satellites, asteroids and space missions",
+        "Icon": "weather-clear-night",
+        "Id": "io.github.hark3n.livesky",
+        "License": "MIT",
+        "Name": "Live Sky",
+        "Version": "1.0",
+        "Website": "https://github.com/Hark3n/live-sky-wallpaper-KDE"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

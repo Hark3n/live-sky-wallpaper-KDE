@@ -5,8 +5,9 @@
   html, body { margin: 0; height: 100%; overflow: hidden; background: #04060d; cursor: default; }
   canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
   aside { position: absolute; bottom: var(--bottom, 36px); max-height: calc(100% - var(--bottom, 36px) - 38px); overflow: hidden; width: 290px; padding: 14px 16px; border-radius: 10px; background: rgba(5,9,18,0.9); color: #9fb0cc; font: 13px/1.55 Ubuntu, "Segoe UI", sans-serif; }
-  #left { left: 100px; width: 300px; } #right { right: 36px; }
+  #left { left: var(--left, 100px); width: 300px; } #right { right: var(--right, 36px); }
   h1 { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 12px; margin: 0; font-variant-numeric: tabular-nums; font-size: 24px; font-weight: 300; color: #dfe8f8; }
+  aside:empty { display: none; }
   aside > h2:first-child { margin-top: 0; }
   .see .row span:last-child { color: #93e6a8; }
   .overcast .see .row span:last-child { color: #8d99ab; }
@@ -31,7 +32,7 @@ const PLACE = { name: "Greenwich", lat: 51.4779, lon: 0,
   weather: true, // cloud cover from Open-Meteo, asked for with the location rounded to about 10 km
   lang: "auto", // or en, pt, es, fr, de, it
   links: false, // open a page about whatever is clicked; only for the browser version
-  data: "data.js", panelBottom: 36, ...window.CONFIG };
+  data: "data.js", panelBottom: 36, panelLeft: 100, panelRight: 36, ...window.CONFIG };
 const FPS = 5, TRAIL = 100;
 
 const { sin, cos, asin, atan2, sqrt, PI, min, max } = Math, RAD = PI / 180, TAU = 2 * PI;
@@ -378,7 +379,7 @@ function setPlace(changes) {
   const here = PLACE.auto && located ? located : PLACE; // typed values come back when "auto" is switched off
   LAT = here.lat * RAD; LON = here.lon * RAD; GD = { latitude: LAT, longitude: LON, height: 0 };
   EYE_LIMIT = [[-18, PLACE.faintest], [-12, PLACE.faintest - 0.5], [-9, 3], [-6, 1.2], [-3, -1], [0, -2.8], [6, -4]];
-  document.documentElement.style.setProperty("--bottom", PLACE.panelBottom + "px");
+  for (const side of ["Bottom", "Left", "Right"]) document.documentElement.style.setProperty("--" + side.toLowerCase(), PLACE["panel" + side] + "px");
   for (const s of sats) { s.trail = []; s.b = null; }
   if (!PLACE.weather) clouds = null;
   const spot = PLACE.weather ? `latitude=${here.lat.toFixed(1)}&longitude=${here.lon.toFixed(1)}` : "";
@@ -431,7 +432,7 @@ function nextLoad() { // soon while there is no current data, waiting longer eac
 }
 function loadData() {
   if (/^https?:/.test(PLACE.data)) return fetch(PLACE.data, { cache: "no-cache" }).then(r => r.json()).then(useData).catch(() => {}).then(nextLoad);
-  const s = document.createElement("script"); s.src = "data.js?" + Date.now(); // local pages cannot use fetch
+  const s = document.createElement("script"); s.src = PLACE.data + "?" + Date.now(); // local pages cannot use fetch
   s.onload = () => { s.remove(); useData(window.SKY); nextLoad(); }; s.onerror = () => { s.remove(); nextLoad(); }; document.head.append(s);
 }
 async function loadAntennas() { // NASA's Deep Space Network, live
