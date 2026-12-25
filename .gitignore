@@ -1,7 +1,5 @@
 /cache.json
 /data.js
-/config.js
-/dist/
 __pycache__/
 *.tmp
 /.claude/

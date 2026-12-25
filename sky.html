@@ -4,7 +4,7 @@
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; background: #04060d; cursor: default; }
   canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-  aside { position: absolute; bottom: var(--bottom, 36px); max-height: calc(100% - var(--bottom, 36px) - 38px); overflow: hidden; width: 290px; padding: 14px 16px; border-radius: 10px; background: rgba(5,9,18,0.9); color: #9fb0cc; font: 13px/1.55 Ubuntu, "Segoe UI", sans-serif; }
+  aside { position: absolute; bottom: var(--bottom, 36px); max-height: calc(100% - var(--bottom, 36px) - 38px); overflow: hidden; width: 290px; padding: 14px 16px; border-radius: 10px; background: rgba(5,9,18,0.9); color: #9fb0cc; font: 13px/1.55 Ubuntu, sans-serif; }
   #left { left: var(--left, 100px); width: 300px; } #right { right: var(--right, 36px); }
   h1 { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 12px; margin: 0; font-variant-numeric: tabular-nums; font-size: 24px; font-weight: 300; color: #dfe8f8; }
   aside:empty { display: none; }
@@ -22,16 +22,14 @@
 <script src="lib/catalog.js"></script>
 <script src="lib/languages.js"></script>
 <script src="lib/icons.js"></script>
-<script src="config.js"></script>
 <script>
 const params = new URLSearchParams(location.search);
-// Defaults; config.js, the address bar (?name=Oslo&lat=59.9&lon=10.7) and Lively's settings can change them.
+// Defaults. The wallpaper's settings replace them through window.CONFIG and setPlace; in a browser, the address bar can (?name=Oslo&lat=59.9&lon=10.7).
 const PLACE = { name: "Greenwich", lat: 51.4779, lon: 0,
   faintest: 4.5, // faintest star visible by eye on a clear night: about 4.5 in a big city, 6 in the countryside
   auto: false, // ask the device for its location, once, when the wallpaper starts
   weather: true, // cloud cover from Open-Meteo, asked for with the location rounded to about 10 km
   lang: "auto", // or en, pt, es, fr, de, it
-  links: false, // open a page about whatever is clicked; only for the browser version
   data: "data.js", panelBottom: 36, panelLeft: 100, panelRight: 36, ...window.CONFIG };
 const FPS = 5, TRAIL = 100;
 
@@ -43,7 +41,7 @@ const CRAFT = { MSL: "Curiosity", M20: "Perseverance", MRO: "Mars Reconnaissance
                 KPLO: "Danuri", JNO: "Juno", RST: "Roman Space Telescope", EMM: "Hope (Mars)", VGR1: "Voyager 1", VGR2: "Voyager 2", JWST: "James Webb",
                 SPP: "Parker Solar Probe", LRO: "Lunar Reconnaissance Orbiter", PSYC: "Psyche", EURC: "Europa Clipper", CHDR: "Chandra",
                 M01O: "Mars Odyssey", TESS: "TESS", SOLO: "Solar Orbiter", JUICE: "JUICE", MEX: "Mars Express", TGO: "Trace Gas Orbiter" };
-const LANGS = ["auto", "en", "pt", "es", "fr", "de", "it"]; // in the order of Lively's list
+const LANGS = ["auto", "en", "pt", "es", "fr", "de", "it"];
 let WORDS = {};
 const tr = (text, ...values) => (WORDS[text] ?? text).replace(/\{(\d)\}/g, (_, i) => values[i]);
 const locale = () => WORDS.locale ?? "en-GB";
@@ -206,7 +204,7 @@ function drawBack(t) {
   }
 
   g.strokeStyle = "rgba(170,200,245,0.55)"; g.beginPath(); g.arc(CX, CY, R, 0, TAU); g.stroke();
-  g.fillStyle = "#8ea3c6"; g.font = '500 14px Ubuntu, "Segoe UI", sans-serif'; g.textAlign = "center"; g.textBaseline = "middle";
+  g.fillStyle = "#8ea3c6"; g.font = '500 14px Ubuntu, sans-serif'; g.textAlign = "center"; g.textBaseline = "middle";
   for (const [c, az] of [["N", 0], ["E", 90], ["S", 180], ["W", 270]]) g.fillText(tr(c), CX - (R - 16) * sin(az * RAD), CY - (R - 16) * cos(az * RAD));
 }
 
@@ -220,16 +218,16 @@ function drawMoon(g, b, r) {
 }
 
 function drawFront(t) {
-  const g = front, taken = [...panels]; names = [];
+  const g = front, taken = [...panels];
   g.clearRect(0, 0, W, H);
-  g.font = '12px Ubuntu, "Segoe UI", sans-serif'; g.textBaseline = "middle"; g.textAlign = "left";
+  g.font = '12px Ubuntu, sans-serif'; g.textBaseline = "middle"; g.textAlign = "left";
   const label = (text, [x, y], color, gap = 9, tag = "") => { // tries eight spots, skips the label if all collide
     const n = g.measureText(text).width, w = n + (tag ? g.measureText(tag).width + 6 : 0);
     for (const [lx, ly] of [[x + gap, y], [x - gap - w, y], [x - w / 2, y - gap - 7], [x - w / 2, y + gap + 7],
                             [x + gap, y + 14], [x - gap - w, y + 14], [x + gap, y - 14], [x - gap - w, y - 14]]) {
       const box = [lx - 3, ly - 8, lx + w + 3, ly + 8];
       if (lx < 4 || lx + w > W - 4 || taken.some(o => box[0] < o[2] && box[2] > o[0] && box[1] < o[3] && box[3] > o[1])) continue;
-      taken.push(box); names.push({ box, xy: [x, y] }); g.fillStyle = color; g.fillText(text, lx, ly);
+      taken.push(box); g.fillStyle = color; g.fillText(text, lx, ly);
       if (tag) { g.fillStyle = overcast() ? "#8d99ab" : "#93e6a8"; g.fillText(tag, lx + n + 6, ly); }
       return;
     }
@@ -321,31 +319,6 @@ function drawPanels(t) {
   panels = ["left", "right"].map(id => $(id).getBoundingClientRect()).map(r => [r.left, r.top, r.right, r.bottom]);
 }
 
-// ---- pages about each object (browser version) ------------------------------
-const PAGE = { Mercury: "Mercury (planet)", Ceres: "Ceres (dwarf planet)", Pallas: "2 Pallas", Vesta: "4 Vesta", "James Webb": "James Webb Space Telescope",
-               Juno: "Juno (spacecraft)", JUICE: "Jupiter Icy Moons Explorer", Lucy: "Lucy (spacecraft)", Psyche: "Psyche (spacecraft)",
-               ISS: "International Space Station", Tiangong: "Tiangong space station", Hubble: "Hubble Space Telescope" };
-const wiki = title => "https://en.wikipedia.org/wiki/" + encodeURIComponent(title.replaceAll(" ", "_"));
-let names = []; // where each name is written, and the object it belongs to
-function objectAt(x, y) {
-  const name = names.find(({ box: b }) => x > b[0] && x < b[2] && y > b[1] && y < b[3]);
-  if (name) [x, y] = name.xy;
-  let best = null, closest = 0;
-  const check = (xy, r, about) => { const d = xy ? Math.hypot(x - xy[0], y - xy[1]) - max(r, 9) : 1; if (d < closest) { closest = d; best = about; } };
-  for (const b of bodies) check(b.xy, b.r, () => [tr(b.name), b.kind === "asteroid" ? "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=" + encodeURIComponent(b.name) : wiki(PAGE[b.name] ?? b.name)]);
-  for (const s of sats) check(s.xy, s.label ? 18 : 9, () => s.label ? [s.label, wiki(PAGE[s.label])] : [s.name, "https://www.n2yo.com/satellite/?s=" + Number(s.rec.satnum)]);
-  stars.forEach((s, i) => check(s.xy, 9, () => {
-    const [page, title] = (window.STAR_PAGES?.[i] ?? s.name).split("|"); // "Vega", or "Q1028424|2 Hydrae" for a star without an article
-    return [s.name || title || page, !page ? "" : !title ? wiki(page) : page === "?" ? "https://en.wikipedia.org/w/index.php?search=" + encodeURIComponent(title) : "https://www.wikidata.org/wiki/" + page];
-  }));
-  return best?.();
-}
-if (PLACE.links) {
-  const list = document.createElement("script"); list.src = "lib/links.js"; document.head.append(list);
-  $("front").onmousemove = e => { const o = objectAt(e.clientX, e.clientY); $("front").style.cursor = o ? "pointer" : ""; $("front").title = o?.[0] ?? ""; };
-  $("front").onclick = e => { const o = objectAt(e.clientX, e.clientY); if (o?.[1]) window.open(o[1], "_blank", "noopener"); };
-}
-
 // ---- main loop -------------------------------------------------------------
 function resize() {
   const k = devicePixelRatio; W = innerWidth; H = innerHeight;
@@ -366,7 +339,7 @@ function setPlace(changes) {
   for (const [key, value] of Object.entries(changes)) {
     if (value == null) continue;
     if (key === "name") { PLACE[key] = value; continue; }
-    if (key === "lang") { PLACE.lang = LANGS[value] ?? value; continue; } // Lively sends the position in its list
+    if (key === "lang") { PLACE.lang = value; continue; }
     if (key === "auto" || key === "weather") {
       PLACE[key] = value === true || value === "true";
       if (key === "auto" && PLACE.auto) findLocation();
@@ -386,7 +359,6 @@ function setPlace(changes) {
   if (spot !== weatherPlace) { weatherPlace = spot; clouds = null; zone = undefined; clearTimeout(weatherTimer); weatherTimer = setTimeout(loadWeather, 2500); } // wait until typing stops
   lastBack = lastSecond = 0; $("left").innerHTML = "";
 }
-window.livelyPropertyListener = (key, value) => setPlace({ [key]: value }); // Lively Wallpaper's settings panel
 
 let asked = false, missed = false;
 function nameCity() { // nearest city from a list on this computer, so the position is not sent anywhere
@@ -404,11 +376,9 @@ function nameCity() { // nearest city from a list on this computer, so the posit
   document.head.append(list);
 }
 function findLocation() {
-  if (window.LOCATED && !located) { located = window.LOCATED; setPlace({}); nameCity(); } // already found since the wallpaper started
   if (asked || located || !navigator.geolocation) return;
   asked = true; // once per start; until it is found, the typed location is used and it tries again every two minutes
-  navigator.geolocation.getCurrentPosition(p => { located = { lat: p.coords.latitude, lon: p.coords.longitude }; setPlace({}); nameCity();
-      window.webkit?.messageHandlers?.located?.postMessage(JSON.stringify(located)); },
+  navigator.geolocation.getCurrentPosition(p => { located = { lat: p.coords.latitude, lon: p.coords.longitude }; setPlace({}); nameCity(); },
     () => { asked = false; missed = true; setTimeout(() => PLACE.auto && findLocation(), 60000); }, { timeout: 60000, maximumAge: Infinity });
 }
 async function loadWeather() {
@@ -431,7 +401,6 @@ function nextLoad() { // soon while there is no current data, waiting longer eac
   dataWait = current ? 30000 : min(dataWait * 2, 1800000);
 }
 function loadData() {
-  if (/^https?:/.test(PLACE.data)) return fetch(PLACE.data, { cache: "no-cache" }).then(r => r.json()).then(useData).catch(() => {}).then(nextLoad);
   const s = document.createElement("script"); s.src = PLACE.data + "?" + Date.now(); // local pages cannot use fetch
   s.onload = () => { s.remove(); useData(window.SKY); nextLoad(); }; s.onerror = () => { s.remove(); nextLoad(); }; document.head.append(s);
 }
